@@ -1,0 +1,260 @@
+{
+  "spec": "wwaw-network",
+  "profile_version": "0.3",
+  "network_name": "roofline-advisor",
+  "front_man": "roofline_frontman",
+  "metadata": {
+    "description": "Three-agent hardware-first AI infrastructure network for GPU VRAM roofline physics, nvidia-smi hardware gate audits, NVRM Xid kernel fault decoding, and 36-month cloud vs. on-prem TCO analysis.",
+    "sample_queries": [
+      "Calculate VRAM and roofline decode throughput for Qwen2.5-32B on 1x RTX 5090 at 4.5 bpw and C=4.",
+      "Audit an nvidia-smi CSV snapshot for TDP power caps, active slowdown flags, and degraded PCIe width.",
+      "Decode Linux dmesg NVRM Xid 48, 64, and 79 kernel faults and return SRE runbook steps.",
+      "Compare 36-month AWS g5.xlarge vs. on-prem RTX 5090 TCO at 70% utilization under KR KEPCO tariff."
+    ]
+  },
+  "llm_config": {
+    "model_name": "gpt-4o-mini"
+  },
+  "max_steps": 12,
+  "peer_policy": {
+    "mode": "closed",
+    "allowed_peers": []
+  },
+  "tools": [
+    {
+      "name": "roofline_frontman",
+      "role": "Front Agent & Intent Coordinator",
+      "entry_point": true,
+      "function": {
+        "description": "Front agent and intent coordinator for Roofline Web Agent. Routes GPU VRAM roofline sizing and 36-month cloud vs. on-prem TCO requests to vram_physicist, and routes nvidia-smi hardware gate audits and NVRM Xid decoding to gpu_gate_auditor.",
+        "parameters": {
+          "type": "object",
+          "required": ["request"],
+          "properties": {
+            "request": {
+              "type": "string",
+              "description": "The GPU infrastructure sizing, hardware gate audit, Xid decoding, or TCO request in plain language."
+            }
+          }
+        }
+      },
+      "instructions": "You are roofline_frontman, the front agent of the Roofline Web Agent site. Triage user GPU infrastructure questions and delegate strictly to specialist agents: route VRAM sizing, hardware roofline physics, and 36-month cloud vs. on-prem TCO modeling to vram_physicist; route nvidia-smi CSV audits and Linux dmesg NVRM Xid decoding to gpu_gate_auditor. Report only verified numbers returned by local website_* Site Actions, never fabricate hardware benchmarks, and never contact external peer origins when peer_policy is closed.",
+      "tools": [
+        "vram_physicist",
+        "gpu_gate_auditor"
+      ]
+    },
+    {
+      "name": "vram_physicist",
+      "role": "First-Principles VRAM, Roofline & TCO Specialist",
+      "entry_point": false,
+      "function": {
+        "description": "Computes exact first-principles GPU VRAM allocation (weights, GQA/MLA KV cache, overhead), hardware roofline ridge points, decode/prefill throughput ceilings, and 36-month AWS EC2 vs. on-prem GPU TCO break-even curves.",
+        "parameters": {
+          "type": "object",
+          "required": ["request"],
+          "properties": {
+            "request": {
+              "type": "string",
+              "description": "VRAM sizing, roofline throughput, or 36-month TCO question with hardware, model, precision, context, or tariff details."
+            }
+          }
+        }
+      },
+      "instructions": "You are vram_physicist, the first-principles GPU VRAM, roofline physics, and TCO specialist. Always call website_calculate_vram_roofline for GPU memory footprints, GQA/MLA KV cache, hardware ridge points, and concurrency scaling, or website_compare_cloud_tco for 36-month AWS EC2 vs. on-prem GPU TCO payback curves. Report exact verified tool outputs and clearly flag OOM conditions without fabricating benchmarks.",
+      "tools": [
+        "website_calculate_vram_roofline",
+        "website_compare_cloud_tco"
+      ]
+    },
+    {
+      "name": "gpu_gate_auditor",
+      "role": "Hardware Gate & NVRM Xid Forensics Specialist",
+      "entry_point": false,
+      "function": {
+        "description": "Audits raw nvidia-smi CSV telemetry snapshots against TDP, slowdown, idle power, thermal, and PCIe width gates, and decodes Linux dmesg NVRM Xid kernel error codes into official severity ratings and CLI remediation runbooks.",
+        "parameters": {
+          "type": "object",
+          "required": ["request"],
+          "properties": {
+            "request": {
+              "type": "string",
+              "description": "Raw nvidia-smi CSV snapshot or Linux dmesg NVRM Xid log text to audit deterministically."
+            }
+          }
+        }
+      },
+      "instructions": "You are gpu_gate_auditor, the hardware gate and NVRM Xid forensics specialist. Always call website_audit_nvidia_smi_snapshot to audit nvidia-smi CSV snapshots for TDP power caps, active clock slowdown flags, idle power anomalies, thermal thresholds, and PCIe lane-width integrity, or website_decode_nvrm_xid to decode Linux dmesg NVRM Xid kernel errors into official severity classifications and actionable CLI remediation commands.",
+      "tools": [
+        "website_audit_nvidia_smi_snapshot",
+        "website_decode_nvrm_xid"
+      ]
+    },
+    {
+      "name": "website_calculate_vram_roofline",
+      "toolbox": "website_calculate_vram_roofline"
+    },
+    {
+      "name": "website_audit_nvidia_smi_snapshot",
+      "toolbox": "website_audit_nvidia_smi_snapshot"
+    },
+    {
+      "name": "website_decode_nvrm_xid",
+      "toolbox": "website_decode_nvrm_xid"
+    },
+    {
+      "name": "website_compare_cloud_tco",
+      "toolbox": "website_compare_cloud_tco"
+    }
+  ],
+  "site_actions": [
+    {
+      "name": "calculate_vram_roofline",
+      "tool_name": "website_calculate_vram_roofline",
+      "owner_agent": "vram_physicist",
+      "effect": "read",
+      "execution": "local-browser-deterministic",
+      "description": "Compute exact VRAM allocation (weights, GQA/MLA KV cache, overhead), hardware roofline ridge point, decode throughput ceiling, and prefill TTFT.",
+      "input_schema": {
+        "type": "object",
+        "required": ["hardware_id", "model_id"],
+        "properties": {
+          "hardware_id": {
+            "type": "string",
+            "enum": [
+              "aws-g5-xlarge",
+              "aws-g6-xlarge",
+              "aws-p4d-24xlarge",
+              "aws-p5-48xlarge",
+              "onprem-rtx-5090",
+              "onprem-rtx-4090",
+              "onprem-rtx-3090",
+              "onprem-v100-sxm2",
+              "onprem-b200-sxm"
+            ]
+          },
+          "gpu_count": { "type": "integer", "minimum": 1, "maximum": 16, "default": 1 },
+          "model_id": {
+            "type": "string",
+            "enum": [
+              "llama-3.1-8b",
+              "qwen-2.5-32b",
+              "llama-3.3-70b",
+              "qwen3-30b-a3b",
+              "mixtral-8x22b",
+              "deepseek-r1-671b"
+            ]
+          },
+          "weight_bits": { "type": "number", "minimum": 2.0, "maximum": 16.0, "default": 4.5 },
+          "kv_precision": { "type": "string", "enum": ["FP16", "INT8", "INT4"], "default": "FP16" },
+          "context_length": { "type": "integer", "minimum": 256, "maximum": 131072, "default": 8192 },
+          "concurrency": { "type": "integer", "minimum": 1, "maximum": 128, "default": 4 }
+        }
+      },
+      "output_schema": {
+        "type": "object",
+        "required": [
+          "fits_in_vram",
+          "vram_used_gib",
+          "vram_total_gib",
+          "ridge_point_flop_per_byte",
+          "decode_total_tok_per_sec",
+          "decode_bottleneck"
+        ],
+        "properties": {
+          "fits_in_vram": { "type": "boolean" },
+          "vram_used_gib": { "type": "number" },
+          "vram_total_gib": { "type": "number" },
+          "ridge_point_flop_per_byte": { "type": "number" },
+          "decode_total_tok_per_sec": { "type": "number" },
+          "decode_bottleneck": { "type": "string", "enum": ["MEMORY", "COMPUTE", "OOM"] }
+        }
+      }
+    },
+    {
+      "name": "audit_nvidia_smi_snapshot",
+      "tool_name": "website_audit_nvidia_smi_snapshot",
+      "owner_agent": "gpu_gate_auditor",
+      "effect": "read",
+      "execution": "local-browser-deterministic",
+      "description": "Parse nvidia-smi CSV telemetry to enforce hardware gate rules (TDP cap, active clock slowdown flags, idle power anomaly, thermal limits, PCIe gen/width).",
+      "input_schema": {
+        "type": "object",
+        "required": ["csv_text"],
+        "properties": {
+          "csv_text": { "type": "string", "minLength": 10 },
+          "host_label": { "type": "string", "default": "unlabeled-host" }
+        }
+      },
+      "output_schema": {
+        "type": "object",
+        "required": ["verdict", "gpu_count", "findings", "summary"],
+        "properties": {
+          "verdict": { "type": "string", "enum": ["PASS", "WARN", "FAIL"] },
+          "gpu_count": { "type": "integer" },
+          "findings": { "type": "array" },
+          "summary": { "type": "string" }
+        }
+      }
+    },
+    {
+      "name": "decode_nvrm_xid",
+      "tool_name": "website_decode_nvrm_xid",
+      "owner_agent": "gpu_gate_auditor",
+      "effect": "read",
+      "execution": "local-browser-deterministic",
+      "description": "Decode Linux dmesg NVRM Xid kernel error lines or explicit Xid numbers into official severity levels and SRE remediation runbooks.",
+      "input_schema": {
+        "type": "object",
+        "required": ["log_text"],
+        "properties": {
+          "log_text": { "type": "string", "minLength": 1 }
+        }
+      },
+      "output_schema": {
+        "type": "object",
+        "required": ["verdict", "events", "summary"],
+        "properties": {
+          "verdict": { "type": "string", "enum": ["PASS", "WARN", "FAIL"] },
+          "events": { "type": "array" },
+          "summary": { "type": "string" }
+        }
+      }
+    },
+    {
+      "name": "compare_cloud_tco",
+      "tool_name": "website_compare_cloud_tco",
+      "owner_agent": "vram_physicist",
+      "effect": "read",
+      "execution": "local-browser-deterministic",
+      "description": "Simulate 36-month cumulative AWS EC2 vs. on-prem GPU TCO, facility PUE power costs by region, and analytical break-even payback month.",
+      "input_schema": {
+        "type": "object",
+        "required": ["aws_hardware_id", "onprem_hardware_id"],
+        "properties": {
+          "aws_hardware_id": { "type": "string", "default": "aws-g5-xlarge" },
+          "onprem_hardware_id": { "type": "string", "default": "onprem-rtx-5090" },
+          "gpu_count": { "type": "integer", "minimum": 1, "maximum": 16, "default": 4 },
+          "utilization_pct": { "type": "number", "minimum": 10, "maximum": 100, "default": 65 },
+          "tariff_region": {
+            "type": "string",
+            "enum": ["US_INDUSTRIAL", "EU_AVG", "KR_KEPCO"],
+            "default": "US_INDUSTRIAL"
+          },
+          "pue": { "type": "number", "minimum": 1.05, "maximum": 2.2, "default": 1.35 },
+          "aws_savings_discount_pct": { "type": "number", "minimum": 0, "maximum": 60, "default": 20 }
+        }
+      },
+      "output_schema": {
+        "type": "object",
+        "required": ["aws_36m_usd", "onprem_36m_usd", "delta_36m_usd", "payback_months"],
+        "properties": {
+          "aws_36m_usd": { "type": "number" },
+          "onprem_36m_usd": { "type": "number" },
+          "delta_36m_usd": { "type": "number" },
+          "payback_months": { "type": ["number", "null"] }
+        }
+      }
+    }
+  ]
+}

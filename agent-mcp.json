@@ -1,0 +1,78 @@
+{
+  "spec": "wwaw-mcp-bridge",
+  "profile_version": "0.3",
+  "name": "roofline-web-agent-mcp",
+  "version": "1.0.0",
+  "transport": "browser-site-action",
+  "server_runtime_required": false,
+  "origin_policy": {
+    "mode": "same-origin-static",
+    "peer_policy": {
+      "mode": "closed",
+      "allowed_peers": []
+    }
+  },
+  "tools": [
+    {
+      "name": "calculate_vram_roofline",
+      "agent": "vram_physicist",
+      "description": "Compute GPU VRAM footprint, GQA/MLA KV cache, hardware roofline ridge point, decode throughput ceiling, and prefill TTFT.",
+      "inputSchema": {
+        "type": "object",
+        "required": ["hardware_id", "model_id"],
+        "properties": {
+          "hardware_id": { "type": "string" },
+          "gpu_count": { "type": "integer", "minimum": 1, "maximum": 16 },
+          "model_id": { "type": "string" },
+          "weight_bits": { "type": "number", "minimum": 2.0, "maximum": 16.0 },
+          "kv_precision": { "type": "string", "enum": ["FP16", "INT8", "INT4"] },
+          "context_length": { "type": "integer", "minimum": 256, "maximum": 131072 },
+          "concurrency": { "type": "integer", "minimum": 1, "maximum": 128 }
+        }
+      }
+    },
+    {
+      "name": "audit_nvidia_smi_snapshot",
+      "agent": "gpu_gate_auditor",
+      "description": "Audit nvidia-smi CSV output for TDP power caps, clock slowdown flags, idle anomalies, thermal limits, and PCIe link degradation.",
+      "inputSchema": {
+        "type": "object",
+        "required": ["csv_text"],
+        "properties": {
+          "csv_text": { "type": "string" },
+          "host_label": { "type": "string" }
+        }
+      }
+    },
+    {
+      "name": "decode_nvrm_xid",
+      "agent": "gpu_gate_auditor",
+      "description": "Decode Linux dmesg NVRM Xid lines or numeric Xid codes into severity ratings and concrete CLI remediation runbooks.",
+      "inputSchema": {
+        "type": "object",
+        "required": ["log_text"],
+        "properties": {
+          "log_text": { "type": "string" }
+        }
+      }
+    },
+    {
+      "name": "compare_cloud_tco",
+      "agent": "vram_physicist",
+      "description": "Compute 36-month AWS EC2 vs. on-prem GPU TCO cumulative curves, regional PUE power costs, and exact payback month.",
+      "inputSchema": {
+        "type": "object",
+        "required": ["aws_hardware_id", "onprem_hardware_id"],
+        "properties": {
+          "aws_hardware_id": { "type": "string" },
+          "onprem_hardware_id": { "type": "string" },
+          "gpu_count": { "type": "integer", "minimum": 1, "maximum": 16 },
+          "utilization_pct": { "type": "number", "minimum": 10, "maximum": 100 },
+          "tariff_region": { "type": "string", "enum": ["US_INDUSTRIAL", "EU_AVG", "KR_KEPCO"] },
+          "pue": { "type": "number", "minimum": 1.05, "maximum": 2.2 },
+          "aws_savings_discount_pct": { "type": "number", "minimum": 0, "maximum": 60 }
+        }
+      }
+    }
+  ]
+}

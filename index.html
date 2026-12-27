@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en" data-sig="silicon" data-mode="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link
+      rel="icon"
+      type="image/svg+xml"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='4' fill='%231b1917'/%3E%3Cpath d='M5 24 L15 11 L27 11' stroke='%23f06428' stroke-width='3' fill='none'/%3E%3Ccircle cx='15' cy='11' r='2.5' fill='%23f5f2eb'/%3E%3C/svg%3E"
+    />
+    <title>Roofline Web Agent — WWAW v0.3 Browser-Native Multi-Agent Site</title>
+    <meta
+      name="description"
+      content="Worldwide Agentic Web (WWAW) MVP Profile v0.3 compliant static ES-module multi-agent site for GPU VRAM roofline physics, hardware gate auditing, NVRM Xid decoding, and 36-month TCO."
+    />
+    <link rel="agent-manifest" href="./agent-manifest.json" type="application/json" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      rel="stylesheet"
+      as="style"
+      crossorigin
+      href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css"
+    />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <div class="shell">
+      <header class="topbar">
+        <div class="brand-group">
+          <span class="coord">01 // WWAW v0.3</span>
+          <h1 class="brand-title">Roofline Web Agent</h1>
+          <span class="brand-sub">Static Browser-Native Multi-Agent Site · Zero Server Runtime</span>
+        </div>
+
+        <nav class="tabs" aria-label="Workspace Views">
+          <button type="button" class="tab-btn active" data-tab="agent">01 Agent &amp; Actions</button>
+          <button type="button" class="tab-btn" data-tab="byok">02 BYOK &amp; Consent</button>
+          <button type="button" class="tab-btn" data-tab="artifacts">03 WWAW Artifacts</button>
+        </nav>
+
+        <div class="topbar-right">
+          <span id="policyBadge" class="badge badge-ok" title="peer_policy loaded from agent-manifest.json">
+            PEER_POLICY: CLOSED
+          </span>
+          <button type="button" id="themeToggle" class="btn">Stone Light</button>
+          <button type="button" id="cmdkOpen" class="btn">Command <span class="kbd">⌘K</span></button>
+        </div>
+      </header>
+
+      <div class="status-strip">
+        <div>
+          <span class="coord">EXECUTION //</span>
+          <span id="modeSummary" class="tabular">ZERO-KEY DETERMINISTIC LOCAL TOOL MODE (0 EXTERNAL CALLS)</span>
+        </div>
+        <div class="state-pills" role="group" aria-label="Operational states">
+          <button type="button" class="state-pill active" data-state="LIVE">LIVE</button>
+          <button type="button" class="state-pill" data-state="LOADING">LOADING</button>
+          <button type="button" class="state-pill" data-state="EMPTY">EMPTY</button>
+          <button type="button" class="state-pill" data-state="ERROR">ERROR</button>
+        </div>
+      </div>
+
+      <main id="appRoot"></main>
+
+      <footer class="footer-bar">
+        <span>WORLDWIDE AGENTIC WEB MVP PROFILE v0.3 · APACHE-2.0 · STATIC GITHUB PAGES READY ($0/MO)</span>
+        <span>MANIFEST: /agent-manifest.json · NETWORK: /networks/roofline-advisor.network.json · MCP: /agent-mcp.json</span>
+      </footer>
+    </div>
+
+    <!-- Explicit Consent Card Modal (WWAW Security Gate) -->
+    <div id="consentBackdrop" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="consentTitle">
+      <div class="modal-card">
+        <div class="modal-head">
+          <div>
+            <span class="coord">WWAW SECURITY // EXPLICIT CONSENT GATE</span>
+            <h2 id="consentTitle" class="pane-title" style="margin-top: 4px">Authorize Outbound Network Request</h2>
+          </div>
+          <span class="badge badge-warn">EXTERNAL EGRESS</span>
+        </div>
+        <div class="modal-body">
+          <div class="well" style="margin-bottom: 10px">
+            <div class="kpi-label">TARGET ORIGIN &amp; METHOD</div>
+            <div id="consentOrigin" class="tabular" style="font-size: 13px; font-weight: 600; margin-top: 4px"></div>
+            <div id="consentPurpose" style="font-size: 12px; color: var(--ink-2); margin-top: 4px"></div>
+          </div>
+          <div class="kpi-label" style="margin-bottom: 4px">SANITIZED PAYLOAD PREVIEW (CREDENTIALS STRIPPED)</div>
+          <pre id="consentPayload" class="pre-json" style="max-height: 180px"></pre>
+          <div id="consentPrivacy" class="privacy-banner"></div>
+        </div>
+        <div class="modal-foot">
+          <button type="button" id="consentDeny" class="btn btn-danger">Deny Request</button>
+          <button type="button" id="consentApprove" class="btn btn-accent">Approve Outbound Call</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Command Palette Modal (Cmd+K / Ctrl+K) -->
+    <div id="cmdkBackdrop" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-label="Command Palette">
+      <div class="modal-card">
+        <div class="modal-head" style="padding: 10px 14px">
+          <span class="coord">CMD //</span>
+          <input id="cmdkInput" class="input" style="border: 0; background: transparent; box-shadow: none" placeholder="Jump to Site Action, inspect manifests, test Consent Gate, toggle theme..." />
+          <span class="kbd">ESC</span>
+        </div>
+        <div id="cmdkList" style="padding: 8px; max-height: 300px; overflow-y: auto"></div>
+      </div>
+    </div>
+
+    <script type="module" src="./app.js"></script>
+  </body>
+</html>

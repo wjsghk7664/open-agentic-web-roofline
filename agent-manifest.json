@@ -1,0 +1,89 @@
+{
+  "$schema": "https://cognizant-ai-labs.github.io/agentic-web/schemas/agent-manifest.v0.3.schema.json",
+  "spec": "wwaw-mvp",
+  "profile_version": "0.3",
+  "brand": "Roofline Web Agent",
+  "site": {
+    "name": "Roofline Web Agent",
+    "description": "Browser-native decentralized multi-agent workbench for GPU VRAM roofline physics, hardware gate diagnostics, NVRM Xid decoding, and 36-month cloud vs. on-prem TCO analysis.",
+    "license": "Apache-2.0",
+    "homepage": "./",
+    "runtime": "browser-es-module"
+  },
+  "default_network": "roofline-advisor",
+  "front_man": "roofline_frontman",
+  "networks": [
+    {
+      "name": "roofline-advisor",
+      "front_man": "roofline_frontman",
+      "hocon": "networks/roofline-advisor.network.json",
+      "path": "networks/roofline-advisor.network.json",
+      "description": "Three-agent hardware-first AI infrastructure network (roofline_frontman -> vram_physicist, gpu_gate_auditor) executing deterministic local Site Actions directly in the browser.",
+      "sample_queries": [
+        "Calculate VRAM and roofline decode throughput for Qwen2.5-32B on 1x RTX 5090 at 4.5 bpw and C=4.",
+        "Audit an nvidia-smi CSV snapshot for TDP power caps, active slowdown flags, and degraded PCIe width.",
+        "Decode Linux dmesg NVRM Xid 48, 64, and 79 kernel faults and return SRE runbook steps.",
+        "Compare 36-month AWS g5.xlarge vs. on-prem RTX 5090 TCO at 70% utilization under KR KEPCO tariff."
+      ]
+    }
+  ],
+  "llm_router": {
+    "base_url": "https://api.openai.com/v1",
+    "mock": false,
+    "byok_router": "https://api.openai.com/v1"
+  },
+  "allowed_peers": [],
+  "peer_policy": {
+    "mode": "closed",
+    "allowed_peers": []
+  },
+  "actions": {
+    "version": 1,
+    "module": "./src/site-actions.js",
+    "agentTools": [
+      "calculate_vram_roofline",
+      "audit_nvidia_smi_snapshot",
+      "decode_nvrm_xid",
+      "compare_cloud_tco"
+    ]
+  },
+  "mcp": {
+    "enabled": true,
+    "manifest": "agent-mcp.json",
+    "transport": "browser-site-action"
+  },
+  "llm_config": {
+    "execution_mode": "byok-browser-or-deterministic-local",
+    "default_mode": "deterministic_local",
+    "supported_providers": [
+      "openai-compatible",
+      "otari",
+      "openrouter",
+      "gemini",
+      "anthropic",
+      "groq",
+      "huggingface",
+      "local-ollama"
+    ],
+    "default_model": "gpt-4o-mini",
+    "key_storage": "memory-only",
+    "host_proxy": false,
+    "require_explicit_consent": true
+  },
+  "capabilities": {
+    "site_actions": [
+      "calculate_vram_roofline",
+      "audit_nvidia_smi_snapshot",
+      "decode_nvrm_xid",
+      "compare_cloud_tco"
+    ],
+    "zero_key_local_mode": true,
+    "streaming": false,
+    "offline_capable": true
+  },
+  "security": {
+    "consent_required_before_external_egress": true,
+    "strip_credentials_on_preview": true,
+    "no_server_runtime": true
+  }
+}
